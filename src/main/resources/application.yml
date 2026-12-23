@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: stripe-webhook-demo
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/stripe_demo}
+    username: ${DB_USER:demo}
+    password: ${DB_PASSWORD:demo}
+
+server:
+  # Local only: the order and reconciliation endpoints have no login.
+  address: 127.0.0.1
+
+stripe:
+  # No default on purpose. The app refuses to start without it.
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET}
