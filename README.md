@@ -52,19 +52,34 @@ The tests include:
 
 ## Use real Stripe test events
 
-With a Stripe test account and the [Stripe CLI](https://docs.stripe.com/stripe-cli):
+Stripe's command-line tool can create a temporary test sandbox without a Stripe account. It lasts 7 days.
 
 ```bash
-stripe listen --forward-to localhost:8080/webhooks/stripe
+npm install -g @stripe/cli
+stripe sandbox create --email you@example.com
+stripe listen --events payment_intent.succeeded,payment_intent.payment_failed,charge.refunded --forward-to http://127.0.0.1:8080/webhooks/stripe
 ```
 
-Start the app with the `whsec_...` value that command prints. Then, in another terminal:
+Start the app with the `whsec_...` value that `stripe listen` prints. Then, in another terminal:
 
 ```bash
-stripe trigger payment_intent.succeeded
+# 1. Create a test payment and copy its pi_... ID
+stripe payment_intents create --amount=5000 --currency=usd -d "payment_method_types[]=card"
+
+# 2. Create an order for that payment
+curl -X POST http://127.0.0.1:8080/orders -H "Content-Type: application/json" \
+  -d '{"reference":"order-1","paymentIntentId":"pi_...","amountMinor":5000,"currency":"usd"}'
+
+# 3. Pay with a test card, then check that the order is PAID
+stripe payment_intents confirm pi_... --payment-method=pm_card_visa
+curl http://127.0.0.1:8080/orders/order-1
+
+# 4. Refund it, then check that the order is REFUNDED
+stripe refunds create --payment-intent=pi_...
+curl http://127.0.0.1:8080/orders/order-1
 ```
 
-The result is `UNMATCHED`, because that payment has no order here. To see an order change, create a test payment in Stripe, create an order with the same `pi_...` ID and amount, and then confirm the payment.
+Never commit Stripe keys or the signing secret.
 
 ## Endpoints
 
