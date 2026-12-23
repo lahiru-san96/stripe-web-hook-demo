@@ -64,7 +64,7 @@ Start the app with the `whsec_...` value that `stripe listen` prints. Then, in a
 
 ```bash
 # 1. Create a test payment and copy its pi_... ID
-stripe payment_intents create --amount=5000 --currency=usd -d "payment_method_types[]=card"
+stripe payment_intents create --amount=5000 --currency=usd -d "automatic_payment_methods[enabled]=true" -d "automatic_payment_methods[allow_redirects]=never"
 
 # 2. Create an order for that payment
 curl -X POST http://127.0.0.1:8080/orders -H "Content-Type: application/json" \
